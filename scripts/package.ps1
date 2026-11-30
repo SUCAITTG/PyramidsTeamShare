@@ -37,7 +37,21 @@ $bepInExZip = Join-Path $cache "BepInEx_win_x64_$BepInExVersion.zip"
 if (-not (Test-Path $bepInExZip)) {
     $url = "https://github.com/BepInEx/BepInEx/releases/download/v$BepInExVersion/BepInEx_win_x64_$BepInExVersion.zip"
     Write-Host "正在下载 $url"
-    Invoke-WebRequest $url -OutFile $bepInExZip -UseBasicParsing
+    try {
+        Invoke-WebRequest $url -OutFile $bepInExZip -UseBasicParsing
+    }
+    catch {
+        # Windows PowerShell 5.1 不支持 socks5 代理。退回用 curl 走系统代理再试一次。
+        Write-Host '  Invoke-WebRequest 失败，改用 curl 重试...'
+        $proxy = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue).ProxyServer
+        $curlArgs = @('-L', '--fail', '-o', $bepInExZip)
+        if ($proxy) { $curlArgs += @('--proxy', "$proxy") }
+        $curlArgs += $url
+        & 'C:\Windows\System32\curl.exe' @curlArgs
+        if (-not (Test-Path $bepInExZip)) {
+            throw "下载 BepInEx 失败。请手动下载后放到 $bepInExZip 。"
+        }
+    }
 }
 
 # -------------------------------------------------------------------- 装配 ---
