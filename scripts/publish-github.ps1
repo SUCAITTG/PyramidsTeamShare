@@ -27,6 +27,20 @@ $ProgressPreference = 'SilentlyContinue'
 
 $root = Split-Path -Parent $PSScriptRoot
 
+# gh is a Go program: it ignores the Windows proxy settings, so on networks where
+# github.com is only reachable through a proxy we have to point it there ourselves.
+try {
+    $ie = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue
+    if ($ie -and $ie.ProxyEnable -eq 1 -and $ie.ProxyServer) {
+        $proxy = "$($ie.ProxyServer)".Trim()
+        if ($proxy -notmatch '^[a-z]+://') { $proxy = "http://$proxy" }
+        if (-not $env:HTTPS_PROXY) { $env:HTTPS_PROXY = $proxy }
+        if (-not $env:HTTP_PROXY) { $env:HTTP_PROXY = $proxy }
+        Write-Host "using the system proxy: $proxy" -ForegroundColor DarkGray
+    }
+}
+catch { }
+
 function Resolve-Gh {
     param([string]$Explicit)
 
