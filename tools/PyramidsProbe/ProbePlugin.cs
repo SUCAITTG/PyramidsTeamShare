@@ -9,12 +9,11 @@ using UnityEngine;
 namespace PyramidsProbe
 {
     /// <summary>
-    /// Read-only observer used to prove that a client WITHOUT the Team Share mod still
-    /// receives the shared upgrade levels. It never writes anything - it only prints what
-    /// the local player's synced UpgradeLevels contain.
+    /// 只读观测器。用来证明「没有安装 Team Share 的客机，也能收到共享的升级等级」。
+    /// 它不写入任何东西，只打印本地玩家已经同步到的 UpgradeLevels。
     ///
-    /// It also lifts the release build's "Steam only" LAN restriction, because otherwise a
-    /// second local copy cannot join at all. That is test scaffolding, not mod behaviour.
+    /// 它顺带解除了正式版的「仅限 Steam」局域网限制 —— 否则本机第二份游戏根本连不进来。
+    /// 这属于测试脚手架，不是 mod 的实际功能。
     /// </summary>
     [BepInPlugin("com.dsh.pyramids.probe", "Pyramids Probe", "1.0.0")]
     public sealed class ProbePlugin : BaseUnityPlugin
@@ -29,7 +28,7 @@ namespace PyramidsProbe
             {
                 harmony.Patch(awake, postfix: new HarmonyMethod(
                     typeof(ProbePlugin), nameof(AllowLan)));
-                Logger.LogWarning("[probe] LAN restriction lifted (test scaffolding only)");
+                Logger.LogWarning("[probe] 已放开 LAN 限制（仅测试脚手架）");
             }
         }
 
@@ -41,7 +40,7 @@ namespace PyramidsProbe
             }
             catch (Exception e)
             {
-                UnityEngine.Debug.LogWarning("[probe] could not lift LAN: " + e.Message);
+                UnityEngine.Debug.LogWarning("[probe] 无法放开 LAN：" + e.Message);
             }
         }
 

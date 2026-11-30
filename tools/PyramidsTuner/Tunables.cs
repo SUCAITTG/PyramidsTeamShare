@@ -5,8 +5,8 @@ using Pyramid.Data;
 namespace PyramidsTuner
 {
     /// <summary>
-    /// The configurable numbers. Defaults are the game's own vanilla values
-    /// (taken from Pyramid.Data.GameTuning), so an untouched config changes nothing.
+    /// 可配置的数值。默认值全部取自游戏原版（来自 Pyramid.Data.GameTuning），
+    /// 所以配置文件原封不动时，游戏行为不会有任何改变。
     /// </summary>
     internal static class Tunables
     {
@@ -29,49 +29,49 @@ namespace PyramidsTuner
         {
             _enabled = cfg.Bind(
                 "General", "Enabled", true,
-                "Master switch. False = leave every number exactly as the game ships it.");
+                "总开关。false = 所有数值保持游戏原样。");
 
             _dryTime = cfg.Bind(
                 "Molds", "DryTimeSeconds", 25f,
-                "Seconds for a full mold to dry with no help. Vanilla 25. Lower = the whole early game runs faster.");
+                "一个模具在没人帮忙的情况下彻底干透需要多少秒。原版 25。调低 = 整个前期流程变快。");
             _blowBonus = cfg.Bind(
                 "Molds", "BlowBonus", 0.5f,
-                "Drying speed bonus while one player blows on a mold (+0.5 = 50% faster). Vanilla 0.5.");
+                "一个人对着模具吹气时的干燥加速（+0.5 = 快 50%）。原版 0.5。");
             _gramsPerBrick = cfg.Bind(
                 "Molds", "GramsPerBrick", 600,
-                "Clay (grams) one brick cavity needs. Vanilla 600.");
+                "一个砖位需要多少克黏土。原版 600。");
 
             _clayCapacity = cfg.Bind(
                 "Carrying", "ClayCapacity", 1000,
-                "Grams of clay a player can carry with bare hands. Vanilla 1000.");
+                "玩家空手能携带多少克黏土。原版 1000。");
             _clayCapacityPerStrength = cfg.Bind(
                 "Carrying", "ClayCapacityPerStrength", 0.15f,
-                "Extra clay capacity per Strength level, as a fraction of the base. Vanilla 0.15.");
+                "每级力量额外增加的黏土容量，按基础值的比例计算。原版 0.15。");
 
             _stackBase = cfg.Bind(
                 "Building", "StackBase", 3,
-                "Bricks a player can stack before Strength levels. Vanilla 3.");
+                "在力量加成之前，玩家一次能摞多少块砖。原版 3。");
             _placeRange = cfg.Bind(
                 "Building", "PlaceRange", 6f,
-                "Metres from your feet to an empty slot you can place into. Vanilla 6.");
+                "从脚下到可放置砖块位置的距离（米）。原版 6。");
             _placeInterval = cfg.Bind(
                 "Building", "PlaceInterval", 0.125f,
-                "Seconds between placements while holding the action. Vanilla 0.125.");
+                "按住放置时，两次放置之间的间隔（秒）。原版 0.125。");
 
             _coinsPerBrick = cfg.Bind(
                 "Economy", "CoinsPerBrick", 1,
-                "Multiplier on the brick value of a layer. Vanilla 1.");
+                "某一层砖块价值的倍率。原版 1。");
         }
 
         internal static void Apply(GameTuning tuning, ManualLogSource log)
         {
             if (!_enabled.Value)
             {
-                log.LogInfo("Tuner disabled in config - game values untouched.");
+                log.LogInfo("配置里已关闭调参，游戏数值保持不变。");
                 return;
             }
 
-            log.LogInfo("Applying tuning:");
+            log.LogInfo("正在应用数值：");
             Dump(log, nameof(tuning.dryTimeSeconds), tuning.dryTimeSeconds);
             Dump(log, nameof(tuning.stackBase), tuning.stackBase);
             Dump(log, nameof(tuning.placeRange), tuning.placeRange);
@@ -89,12 +89,12 @@ namespace PyramidsTuner
             log.LogInfo(
                 $"  dryTimeSeconds={tuning.dryTimeSeconds} stackBase={tuning.stackBase} " +
                 $"placeRange={tuning.placeRange} coinsPerBrick={tuning.coinsPerBrick}");
-            log.LogInfo("Tuning applied.");
+            log.LogInfo("数值已应用。");
         }
 
         private static void Dump(ManualLogSource log, string name, object value)
         {
-            log.LogInfo($"  before {name} = {value}");
+            log.LogInfo($"  修改前 {name} = {value}");
         }
     }
 }

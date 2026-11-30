@@ -1,119 +1,113 @@
 # Pyramids Team Share
 
-A [BepInEx 5](https://github.com/BepInEx/BepInEx) mod for **How They Built the Pyramids**
-([Steam AppID 5458210](https://store.steampowered.com/app/5458210/)) that makes the Brick
-Bazaar's five *personal* upgrades work for the **whole crew**.
+这是一个 [BepInEx 5](https://github.com/BepInEx/BepInEx) 插件，用于游戏
+**How They Built the Pyramids**（[Steam AppID 5458210](https://store.steampowered.com/app/5458210/)）。
+它把砖块集市里的五种「个人升级」改成**全队共享**。
 
 ---
 
-## The problem
+## 问题在哪
 
-The Bazaar sells two kinds of upgrades:
+砖块集市卖两类升级：
 
-| Kind | Paid from | Effect |
+| 类型 | 付钱的钱包 | 效果范围 |
 |---|---|---|
-| Team upgrade | shared team wallet | everyone |
-| **Personal upgrade** | shared team wallet | **only the buyer** |
+| 团队升级 | 团队共享钱包 | 所有人都能吃到 |
+| **个人升级** | 团队共享钱包 | **只有买家自己** |
 
-That last row is the odd one. The crew's shared wallet pays for *Long Arms IV*, but only one
-player gets the longer reach. On a four-person crew you end up buying the same ladder five
-times over, or just accepting that one person carries everything.
+最后一行是不合理的：钱是团队钱包出的，但只有一个人能拿到长臂的加长距离。
+四个人一起玩，等于同一条梯子要买四遍，否则就只能默认一个人多扛点。
 
-## What this mod does
+## 这个 mod 做了什么
 
-It makes personal upgrades behave like team upgrades:
+把个人升级改成和团队升级一样的行为：
 
-- **Hand Fan** (莎草扇)
-- **Clay Bucket** (黏土桶)
-- **Long Arms** (长臂)
-- **Gym Gear** (健身器材)
-- **Extra Hands** (多手)
+- **莎草扇**（Hand Fan）
+- **黏土桶**（Clay Bucket）
+- **长臂**（Long Arms）
+- **健身器材**（Gym Gear）
+- **多手**（Extra Hands）
 
-Once anyone on the crew owns a level, **everybody** has it. It syncs in both directions and
-covers players who join later.
+任何一个人买到某一级，**全队立刻都拥有**。双向同步，中途加入的玩家也会被补齐。
 
 ```
-before:  A buys Long Arms IV  ->  only A can reach further
-after:   A buys Long Arms IV  ->  the whole crew reaches further
+改之前：A 买了长臂 IV  ->  只有 A 能伸得更远
+改之后：A 买了长臂 IV  ->  全队都能伸得更远
 ```
 
-It does **not** make upgrades free, and it does **not** let anyone buy cheaply: the crew is
-kept at a single level, so the next purchase always costs the next level up.
+它**不会**让升级变免费，也**不会**让人低价重买：全队等级被保持在同一个数值上，
+所以下一次购买付的永远是「团队等级 + 1」的价钱。
 
-## Install
+## 安装
 
-### Option A — the ready-made package (easiest)
+### 方式一：直接用打包好的压缩包（最简单）
 
-1. Quit the game.
-2. Download `PyramidsTeamShare-<version>.zip` from the
-   [Releases](../../releases) page.
-3. Extract it into the game's root folder (where `Pyramid.exe` lives), overwriting files.
-4. Start the game.
+1. 完全退出游戏。
+2. 到 [Releases](../../releases) 页面下载 `PyramidsTeamShare-<版本>.zip`。
+3. 解压到游戏根目录（`Pyramid.exe` 所在的那个文件夹），覆盖同名文件。
+4. 启动游戏。
 
-BepInEx is included in that zip, so nothing else is needed.
+压缩包里已经包含 BepInEx，不需要额外安装任何东西。
 
-### Option B — plugin only
+### 方式二：只放插件
 
-If you already run BepInEx 5 for other mods, copy just:
+如果你已经在用 BepInEx（装过别的 mod），只需要复制一个文件：
 
 ```
 BepInEx/plugins/PyramidsTeamShare.dll
 ```
 
-## Multiplayer: only the host needs it
+## 联机：只有主机需要装
 
-The mod runs on the host and writes levels through the game's own `ServerSetLevel`, so the
-values travel over the game's normal `SyncVar` replication — the same channel as coins and
-carried bricks.
+插件运行在主机上，通过游戏自带的 `ServerSetLevel` 写入等级，之后的数据传输完全交给
+游戏自己的 `SyncVar` 复制机制 —— 和金币、背包内容走的是同一条路。
 
-- **Host:** must have the mod.
-- **Clients:** need nothing. Installing it is harmless (it does nothing as a client).
-- Host and clients must run the same game build; that is the game's own version check.
+- **主机**：必须装。
+- **客机**：什么都不用装。装了也无害（作为纯客户端时插件不会执行任何逻辑）。
+- 主机和客机的游戏版本必须一致，这是游戏自带的版本校验。
 
-Verified with two real instances (host modded, client with no mod at all): the client's own
-`UpgradeLevels` received the host's values.
+已用两个真实实例验证过（主机装了 mod，客机**完全没装**）：客机本地的
+`UpgradeLevels` 确实收到了主机写入的数值。
 
-## Configuration
+## 配置
 
-Generated on first run at `BepInEx/config/com.dsh.pyramids.teamshare.cfg`:
+首次运行后自动生成在 `BepInEx/config/com.dsh.pyramids.teamshare.cfg`：
 
-| Key | Default | Meaning |
+| 配置项 | 默认值 | 含义 |
 |---|---|---|
-| `General.Enabled` | `true` | Master switch. `false` = untouched vanilla behaviour. |
-| `General.SyncIntervalSeconds` | `0.5` | How often the host reconciles the crew. |
-| `General.Verbose` | `true` | Log every sync to `LogOutput.log`. |
+| `General.Enabled` | `true` | 总开关。改成 `false` 就完全是原版行为。 |
+| `General.SyncIntervalSeconds` | `0.5` | 主机多久对账一次（秒）。 |
+| `General.Verbose` | `true` | 是否把每次同步写进 `LogOutput.log`。 |
 
-The `Debug` section is for running two local copies while testing. Leave it alone.
+`Debug` 段是给「同一台机器开两份游戏」做测试用的，正常游玩请保持默认关闭。
 
-## How it works
+## 工作原理
 
-Each player owns a `Pyramid.Player.PlayerUpgrades`, a `NetworkBehaviour` holding a
-`SyncVar<UpgradeLevels>` — five `byte`s, one per upgrade type. The shop writes to it with a
-server-only setter:
+每位玩家身上有一个 `Pyramid.Player.PlayerUpgrades`，是个 `NetworkBehaviour`，
+内部持有一个 `SyncVar<UpgradeLevels>` —— 五个 `byte`，对应五种升级。商店通过一个
+仅服务端可用的 setter 写入：
 
 ```csharp
 [Server]
 public void ServerSetLevel(UpgradeType type, int level) => _levels.Value = _levels.Value.With(type, level);
 ```
 
-The mod does not touch the shop, the UI, or the save format. It runs a small reconciler on
-the host:
+插件**不碰**商店、不碰界面、不改存档格式。它只在主机上跑一个小的对账循环：
 
-1. collect every online player's `PlayerUpgrades` (via `PlayerCarry.All`);
-2. for each upgrade type, find the highest level anyone owns;
-3. raise anyone below that with the game's own `ServerSetLevel`.
+1. 收集所有在线玩家的 `PlayerUpgrades`（通过 `PlayerCarry.All`）；
+2. 对每一种升级类型，找出全队最高的等级；
+3. 用游戏自己的 `ServerSetLevel` 把低于这个值的玩家抬上去。
 
-Nothing else. No Harmony patches are used for the feature itself, no new network messages,
-no save migration. Because the write goes through the game's server setter, replication,
-saving and reconnecting are all handled by the game.
+就这些。功能本身**没有使用任何 Harmony 补丁**，没有新增网络消息，也没有存档迁移。
+因为写入走的是游戏的服务端 setter，所以同步、存档、重连全部由游戏自己负责。
 
-The only Harmony patch in the assembly belongs to a `Debug`-only test helper that lifts the
-release build's Steam-only restriction so two local copies can join over loopback. It is
-never applied unless `Debug.EnableTestHooks` is set to `true`.
+程序集里唯一的一处 Harmony 补丁属于 `Debug` 测试工具（解除正式版的 Steam-only 限制，
+好让本机两份游戏能用 loopback 联机）。除非把 `Debug.EnableTestHooks` 设成 `true`，
+否则这个补丁永远不会被应用。
 
-## Build from source
+## 从源码构建
 
-Requirements: .NET SDK 8, the game installed, BepInEx 5 in the game folder.
+需要：.NET SDK 8、已安装的游戏、游戏目录里已放好 BepInEx 5。
 
 ```powershell
 $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
@@ -121,72 +115,70 @@ $dotnet = 'C:\Program Files\dotnet\dotnet.exe'
     -p:GameDir="D:\Steam\steamapps\common\How They Built the Pyramids"
 ```
 
-The build copies `PyramidsTeamShare.dll` into the game's `BepInEx/plugins` automatically.
-`-p:GameDir` overrides the default install path baked into the project.
+构建会自动把 `PyramidsTeamShare.dll` 复制进游戏的 `BepInEx/plugins`。
+`-p:GameDir` 可以覆盖项目里写死的默认安装路径。
 
-To rebuild the release zip:
+重新生成发布压缩包：
 
 ```powershell
 .\scripts\package.ps1 -GameDir "D:\Steam\steamapps\common\How They Built the Pyramids"
 ```
 
-## Repository layout
+## 仓库结构
 
-| Path | What it is |
+| 路径 | 说明 |
 |---|---|
-| `src/PyramidsTeamShare/` | The mod itself — this is what ships. |
-| `scripts/build.ps1` | Build, then copy the DLL into the game's `BepInEx/plugins`. |
-| `scripts/package.ps1` | Build and assemble the release zip (BepInEx included). |
-| `scripts/publish-github.ps1` | Sign in, create the repository, push, and publish the release. Run it from `发布到GitHub.cmd`. |
-| `packaging/` | Install notes that get copied into the release zip. |
-| `tools/PyramidsProbe/` | Dev-only. Prints the local player's synced upgrade levels; used to prove a client *without* the mod still receives them. |
-| `tools/PyramidsTuner/` | Dev-only. Early proof that the game's `GameTuning` asset can be edited at runtime. Not shipped. |
-| `tools/dump_types.py` | Dev-only. Dumps a .NET assembly's type/member map (`pip install dnfile`). |
+| `src/PyramidsTeamShare/` | 插件本体，真正发布的就是这里。 |
+| `scripts/build.ps1` | 构建，并把 DLL 复制进游戏的 `BepInEx/plugins`。 |
+| `scripts/package.ps1` | 构建并组装发布压缩包（内含 BepInEx）。 |
+| `scripts/publish-github.ps1` | 登录、建仓库、推送、发 Release。可通过 `发布到GitHub.cmd` 运行。 |
+| `packaging/` | 会被复制进发布压缩包的安装说明。 |
+| `tools/PyramidsProbe/` | 仅开发用。打印本地玩家的已同步等级，用来验证「没装 mod 的客机也能收到」。 |
+| `tools/PyramidsTuner/` | 仅开发用。早期验证「游戏的 `GameTuning` 资产可以在运行时修改」，不随包发布。 |
+| `tools/dump_types.py` | 仅开发用。导出 .NET 程序集的类型/成员清单（需 `pip install dnfile`）。 |
 
-Nothing in `tools/` is part of the released mod.
+`tools/` 里的东西都不属于发布版本。
 
-## Compatibility
+## 兼容性
 
-| | |
+| 项目 | 说明 |
 |---|---|
-| Tested against | game **0.43.0**, protocol **51**, Unity 6000.4.10f1 (Mono) |
-| BepInEx | 5.4.23.5 (x64) |
-| OS | Windows 10/11, 64-bit |
+| 实测游戏版本 | **0.43.0**，协议号 **51**，Unity 6000.4.10f1（Mono） |
+| BepInEx | 5.4.23.5（x64） |
+| 系统 | Windows 10/11，64 位 |
 
-The game updates often. If an update renames `PlayerUpgrades` or changes the level fields,
-the mod will fail to load that world — the reconciler catches its own exceptions and disables
-itself rather than crashing the game.
+游戏更新很频繁。如果某次更新改了 `PlayerUpgrades` 的字段名，插件在那一局会加载失败 ——
+对账循环会自己捕获异常并停用，而不会把游戏拖崩。
 
-## Known issues
+## 已知问题
 
-- The Bazaar still prints *"PERSONAL UPGRADE · ONLY YOU"* under the personal cards. The
-  behaviour is team-wide now; that string lives in the game's localisation assets
-  (6,542 entries) and was left untouched on purpose.
-- Not tested with more than two players. The reconciler is a simple max over all players, so
-  more players should behave the same, but it is unverified.
+- 集市里个人升级卡片下面那行「个人升级 · 仅限你自己」仍然是游戏原文。功能已经是全队
+  共享了，但那句文案在游戏的本地化资源里（6542 条），没有改动。
+- 只在两人环境下验证过。对账逻辑就是对所有玩家取最大值，人更多理论上行为一致，但未实测。
 
-## Credits
+## 致谢
 
-- [BepInEx](https://github.com/BepInEx/BepInEx) — plugin loader and HarmonyX (LGPL-2.1).
-  The release zip redistributes it unmodified.
-- Pattez Games for the game.
+- [BepInEx](https://github.com/BepInEx/BepInEx) —— 插件加载器与 HarmonyX（LGPL-2.1）。
+  发布压缩包原样再分发了它。
+- 游戏作者 Pattez Games。
 
-## License
+## 许可证
 
-MIT — see [LICENSE](LICENSE).
+MIT —— 见 [LICENSE](LICENSE)。
 
 ---
 
-## 中文说明
+## English summary
 
-**作用**：把砖块集市里 5 种「个人升级」改成全队共享 —— 莎草扇 / 黏土桶 / 长臂 /
-健身器材 / 多手。任何人买到某一级，全队立刻都有。
+A BepInEx 5 mod for **How They Built the Pyramids** (Steam AppID 5458210). It makes the
+Brick Bazaar's five personal upgrades — Hand Fan, Clay Bucket, Long Arms, Gym Gear, Extra
+Hands — apply to the whole crew instead of just the buyer.
 
-**安装**：退出游戏 → 把 Release 里的 `PyramidsTeamShare-<版本>.zip` 解压到游戏根目录
-（`Pyramid.exe` 所在的文件夹）→ 启动游戏。包里已含 BepInEx，不需要额外安装。
+- **Only the host needs it.** Levels reach clients through the game's own `SyncVar`
+  replication, so clients install nothing.
+- Download the zip from [Releases](../../releases) and extract it into the game folder
+  (next to `Pyramid.exe`). BepInEx is included.
+- Config lives in `BepInEx/config/com.dsh.pyramids.teamshare.cfg`.
+- Verified against game 0.43.0 with two real instances, including a client with no mod.
 
-**联机**：**只有主机需要装**，朋友什么都不用装。主机和客机游戏版本需一致（游戏自带校验）。
-
-**配置**：`BepInEx\config\com.dsh.pyramids.teamshare.cfg`，`Enabled = false` 即恢复原版。
-
-**卸载**：删除 `BepInEx\plugins\PyramidsTeamShare.dll`，存档不受影响。
+Released under the MIT license. See the sections above (in Chinese) for the full details.

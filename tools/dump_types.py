@@ -1,6 +1,6 @@
-"""Dump type/member map from a .NET assembly (Unity Mono build) using dnfile.
+"""用 dnfile 导出 .NET 程序集（Unity Mono 构建）的类型/成员清单。
 
-Usage: python dump_types.py <assembly.dll> [--full <outfile>]
+用法: python dump_types.py <程序集.dll> [--full <输出文件>]
 """
 import sys
 import collections

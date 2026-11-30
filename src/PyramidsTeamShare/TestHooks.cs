@@ -5,10 +5,10 @@ using Pyramid.Net;
 namespace PyramidsTeamShare
 {
     /// <summary>
-    /// Test-only. Release builds force "Steam only" and refuse LAN sessions, which makes it
-    /// impossible to try a mod with two copies on one machine. With EnableTestHooks on we flip
-    /// that one flag back on (and nothing else), so `-host` / `-join 127.0.0.1` work locally.
-    /// Never enabled by default.
+    /// 仅供测试。正式版游戏强制「只能走 Steam」并拒绝局域网连接，这会导致
+    /// 没法在一台机器上开两份游戏来测试 mod。打开 EnableTestHooks 后，
+    /// 这里只把这个开关翻回 true（别的什么都不改），于是 `-host` /
+    /// `-join 127.0.0.1` 就能在本机用了。默认永远不启用。
     /// </summary>
     internal static class TestHooksPatches
     {

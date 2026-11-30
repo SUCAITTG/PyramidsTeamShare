@@ -1,7 +1,7 @@
-#Requires -Version 5.1
+﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-    Builds PyramidsTeamShare and copies it into the game's BepInEx/plugins folder.
+    构建 PyramidsTeamShare，并把生成的 DLL 复制进游戏的 BepInEx/plugins 目录。
 
 .EXAMPLE
     .\scripts\build.ps1
@@ -23,7 +23,7 @@ function Resolve-DotnetPath {
     param([string]$Explicit)
 
     if ($Explicit) {
-        if (-not (Test-Path $Explicit)) { throw "dotnet not found at '$Explicit'." }
+        if (-not (Test-Path $Explicit)) { throw "在 '$Explicit' 找不到 dotnet。" }
         return $Explicit
     }
 
@@ -39,7 +39,7 @@ function Resolve-DotnetPath {
         if ($c -and (Test-Path $c)) { return $c }
     }
 
-    throw 'dotnet not found. Install the .NET SDK 8, or pass -DotnetPath.'
+    throw '找不到 dotnet。请安装 .NET SDK 8，或用 -DotnetPath 指定路径。'
 }
 
 function Resolve-GameDir {
@@ -47,7 +47,7 @@ function Resolve-GameDir {
 
     if ($Explicit) {
         if (-not (Test-Path (Join-Path $Explicit 'Pyramid.exe'))) {
-            throw "Pyramid.exe not found in '$Explicit'."
+            throw "在 '$Explicit' 里找不到 Pyramid.exe。"
         }
         return (Resolve-Path $Explicit).Path
     }
@@ -65,7 +65,7 @@ function Resolve-GameDir {
         if (Test-Path (Join-Path $candidate 'Pyramid.exe')) { return $candidate }
     }
 
-    throw 'Game folder not found. Pass -GameDir "X:\...\How They Built the Pyramids".'
+    throw '找不到游戏目录。请用 -GameDir "X:\...\How They Built the Pyramids" 指定。'
 }
 
 $dotnet = Resolve-DotnetPath -Explicit $DotnetPath
@@ -73,13 +73,13 @@ $game = Resolve-GameDir -Explicit $GameDir
 $project = Join-Path $root 'src\PyramidsTeamShare\PyramidsTeamShare.csproj'
 
 if (-not (Test-Path (Join-Path $game 'BepInEx\core\BepInEx.dll'))) {
-    Write-Warning "BepInEx was not found in '$game'. The build will succeed but the plugin won't load until BepInEx is installed."
+    Write-Warning "在 '$game' 里没有找到 BepInEx。构建仍然会成功，但在装好 BepInEx 之前插件不会被加载。"
 }
 
-Write-Host "dotnet : $dotnet"
-Write-Host "game   : $game"
+Write-Host "dotnet  : $dotnet"
+Write-Host "游戏目录 : $game"
 
 & $dotnet build $project -c $Configuration "-p:GameDir=$game"
-if ($LASTEXITCODE -ne 0) { throw "Build failed (exit $LASTEXITCODE)." }
+if ($LASTEXITCODE -ne 0) { throw "构建失败（退出码 $LASTEXITCODE）。" }
 
-Write-Host 'Build OK.'
+Write-Host '构建成功。'

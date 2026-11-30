@@ -1,15 +1,12 @@
-# Changelog
+# 更新日志
 
 ## 1.0.0 — 2026-11-30
 
-First release.
+首个版本。
 
-- The Brick Bazaar's five personal upgrades (Hand Fan, Clay Bucket, Long Arms, Gym Gear,
-  Extra Hands) now apply to the whole crew.
-- Works in both directions: whoever buys, everyone gets it.
-- Players who join later are brought up to the crew's current levels.
-- Host-only: clients do not need the mod; levels arrive through the game's own `SyncVar`
-  replication.
-- Config: master switch, reconcile interval, verbose logging.
-- Verified against game 0.43.0 (protocol 51) with two real instances, including a client
-  with no mod installed.
+- 砖块集市里的五种个人升级（莎草扇、黏土桶、长臂、健身器材、多手）改为对全队生效。
+- 双向同步：无论谁购买，全队都会获得。
+- 中途加入的玩家会被自动补齐到全队当前等级。
+- 只在主机端运行：客机不需要装 mod，等级通过游戏自带的 `SyncVar` 复制下发。
+- 配置项：总开关、对账间隔、日志开关。
+- 已验证：游戏 0.43.0（协议 51），两个真实实例，其中一个客机未安装任何 mod。

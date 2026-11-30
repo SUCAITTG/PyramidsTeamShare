@@ -9,9 +9,9 @@ using UnityEngine;
 namespace PyramidsTeamShare
 {
     /// <summary>
-    /// Server-side reconciler. Every <see cref="Plugin.Interval"/> seconds it looks at the
-    /// whole crew and raises everyone to the best level anyone owns, per upgrade type.
-    /// Idempotent: it only writes when a value actually has to go up.
+    /// 服务端对账器。每隔 <see cref="Plugin.Interval"/> 秒扫描一次全队，按升级类型
+    /// 把每个人抬到「当前全队最高等级」。
+    /// 幂等：只有确实需要提高时才会写入。
     /// </summary>
     internal sealed class TeamSync : MonoBehaviour
     {
@@ -67,15 +67,15 @@ namespace PyramidsTeamShare
             }
             catch (Exception e)
             {
-                // Never take the game down with us: log once and stop trying.
+                // 绝不能把游戏一起拖崩：记一次错误后停用自己。
                 Plugin.Log.LogError("对账失败，已停用：" + e);
                 enabled = false;
             }
         }
 
         /// <summary>
-        /// Periodic "what does this machine actually own" line. On a client this is the proof
-        /// that the server's levels really arrived over the network.
+        /// 定期打印「本机实际拥有什么等级」。在客机上，这行日志就是
+        /// 「服务端写入的等级确实通过网络传过来了」的证据。
         /// </summary>
         private void ReportLocal()
         {
@@ -148,7 +148,7 @@ namespace PyramidsTeamShare
             ShareLevels();
         }
 
-        /// <summary>Snapshot of everyone whose upgrade component is live on the server.</summary>
+        /// <summary>快照：所有在服务端已初始化、可写等级的玩家组件。</summary>
         private void CollectCrew()
         {
             _crew.Clear();
@@ -177,7 +177,7 @@ namespace PyramidsTeamShare
             }
         }
 
-        /// <summary>Raise anyone below the crew's best level.</summary>
+        /// <summary>把低于全队最高等级的人抬上去。</summary>
         private void ShareLevels()
         {
             for (var t = 0; t < Types.Length; t++)
@@ -218,7 +218,7 @@ namespace PyramidsTeamShare
             }
         }
 
-        /// <summary>Debug only: hand the host's own player the levels listed in GrantOnStart.</summary>
+        /// <summary>仅调试用：把 GrantOnStart 里写的等级白送给主机自己的玩家。</summary>
         private void GrantTestLevels()
         {
             if (_granted || !Plugin.TestHooks.Value)
@@ -263,9 +263,9 @@ namespace PyramidsTeamShare
         }
 
         /// <summary>
-        /// Debug only: once a second player is in, hand THOSE levels to the remote player only.
-        /// This reproduces "a client bought an upgrade" without needing the shop UI, which is
-        /// the exact state change ServerTryBuy makes on the buyer's component.
+        /// 仅调试用：等第二名玩家进来后，把这些等级只写给「客机」那位玩家。
+        /// 这样不用点商店界面就能复现「客机买了升级」的场景 —— 而
+        /// ServerTryBuy 在购买成功时对买家做的，正是同一件事。
         /// </summary>
         private void GrantToClientOnce()
         {

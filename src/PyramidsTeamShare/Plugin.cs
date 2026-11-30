@@ -7,13 +7,11 @@ using UnityEngine;
 namespace PyramidsTeamShare
 {
     /// <summary>
-    /// Makes the Brick Bazaar's PERSONAL upgrades behave like team upgrades:
-    /// once anyone on the crew owns a level, everybody has it.
+    /// 把砖块集市的「个人升级」变成团队升级：只要队里有人拥有某一级，全队都有。
     ///
-    /// How: the host periodically takes, for each personal upgrade, the highest level
-    /// owned by any online player and writes that level onto every player. The level
-    /// itself lives in a FishNet SyncVar, so plain-vanilla clients receive it as a
-    /// normal server update - only the host needs this mod.
+    /// 做法：主机定期针对每一种个人升级取出「全队最高等级」，再把这个等级写给每一位玩家。
+    /// 等级本身存在 FishNet 的 SyncVar 里，所以原版客机也能像收到普通服务端更新一样收到它
+    /// —— 只需要主机装这个 mod。
     /// </summary>
     [BepInPlugin(Guid, "Pyramids Team Share", Version)]
     public sealed class Plugin : BaseUnityPlugin

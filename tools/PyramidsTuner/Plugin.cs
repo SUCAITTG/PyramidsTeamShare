@@ -9,7 +9,7 @@ using UnityEngine;
 namespace PyramidsTuner
 {
     /// <summary>
-    /// Entry point. BepInEx loads this automatically from BepInEx/plugins/PyramidsTuner.dll.
+    /// 入口。BepInEx 会从 BepInEx/plugins/PyramidsTuner.dll 自动加载它。
     /// </summary>
     [BepInPlugin(Guid, "Pyramids Tuner", Version)]
     public sealed class Plugin : BaseUnityPlugin
@@ -22,15 +22,15 @@ namespace PyramidsTuner
         private void Awake()
         {
             Log = Logger;
-            Log.LogInfo($"Pyramids Tuner {Version} loading");
+            Log.LogInfo($"Pyramids Tuner {Version} 正在加载");
 
             Tunables.Bind(Config);
             StartCoroutine(ApplyWhenWorldIsReady());
         }
 
         /// <summary>
-        /// Waits until the gameplay scene is up (SceneContext present) and then applies the
-        /// configured values onto the game's GameTuning asset.
+        /// 等待游戏场景就绪（SceneContext 出现），然后把配置里的数值写到游戏的
+        /// GameTuning 资产上。
         /// </summary>
         private IEnumerator ApplyWhenWorldIsReady()
         {
@@ -43,7 +43,7 @@ namespace PyramidsTuner
                     var tuning = contexts[0] != null ? contexts[0].GameTuning : null;
                     if (tuning != null)
                     {
-                        yield return null; // let the game finish wiring itself up first
+                        yield return null; // 先让游戏自己把组件接完
                         Tunables.Apply(tuning, Log);
                         yield break;
                     }
@@ -52,7 +52,7 @@ namespace PyramidsTuner
                 waited += Time.unscaledDeltaTime;
                 if (waited > 120f)
                 {
-                    Log.LogWarning("Gave up waiting for a GameTuning instance; nothing was changed.");
+                    Log.LogWarning("等待 GameTuning 实例超时，本次没有修改任何数值。");
                     yield break;
                 }
 
