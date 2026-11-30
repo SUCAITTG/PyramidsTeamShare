@@ -1,0 +1,58 @@
+﻿Pyramids Team Share v1.0.0  —  安装说明
+==========================================
+
+适用游戏：How They Built the Pyramids（Steam AppID 5458210）0.43.0 版
+
+
+【这个 mod 做什么】
+砖块集市里的 5 种「个人升级」——莎草扇 / 黏土桶 / 长臂 / 健身器材 / 多手——
+改成全队共享：任何人买到某一级，全队立刻都拥有这一级。
+
+  * 只有主机需要装，朋友什么都不用装。
+  * 中途加入的玩家会自动补齐到全队当前最高等级。
+  * 不会低价重买：全员等级被对齐，买到的永远是「团队等级 + 1」。
+
+
+【安装】
+1. 完全退出游戏。
+2. 把本压缩包里的全部内容解压到游戏根目录，覆盖同名文件。
+   游戏根目录通常是：
+     ...\steamapps\common\How They Built the Pyramids\
+   解压正确的话，游戏目录里应该能看到 winhttp.dll 和 BepInEx 文件夹。
+3. 启动游戏即可。进入世界后自动生效，不需要任何额外操作。
+
+已经在用 BepInEx（装过别的 mod）的人，只需要复制这一个文件：
+     BepInEx\plugins\PyramidsTeamShare.dll
+
+
+【联机说明】
+  * 主机必须装本 mod；客机装不装都行（装了也不会出错）。
+  * 主机和客机的游戏版本必须一致，这是游戏自带的版本校验，与本 mod 无关。
+  * 客机在商店买东西同样会同步给主机，双向生效。
+
+
+【配置文件】
+首次运行后自动生成：
+     BepInEx\config\com.dsh.pyramids.teamshare.cfg
+
+  General.Enabled              总开关，改成 false 就完全是原版行为
+  General.SyncIntervalSeconds  主机对账间隔（秒），默认 0.5
+  General.Verbose              是否在日志里记录每次同步
+
+  Debug 段只用于本机双开测试，正常游玩请保持关闭（默认就是关闭的）。
+
+
+【日志】
+出问题时把下面这个文件发出来：
+     BepInEx\LogOutput.log
+
+
+【卸载】
+删除 BepInEx\plugins\PyramidsTeamShare.dll 即可，存档不受影响。
+如果你想连 BepInEx 一起卸掉，删除 winhttp.dll、doorstop_config.ini、
+.doorstop_version、changelog.txt 和 BepInEx 文件夹即可。
+
+
+【已知小瑕疵】
+商店里「个人升级 · 仅限你自己」那行小字仍是游戏原文。功能已经是全队共享，
+只是这句文案属于游戏的本地化资源，没有改动。

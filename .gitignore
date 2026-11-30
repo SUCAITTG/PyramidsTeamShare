@@ -1,0 +1,32 @@
+# Build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Release staging / artifacts (the released zip belongs on GitHub Releases)
+dist/
+build/
+
+# Local toolchain (portable git, dotnet SDK, decompiler)
+toolchain/
+
+# Downloaded dependencies (BepInEx zip cache used by scripts/package.ps1)
+.cache/
+
+# Machine-specific NuGet mirror; the public build uses nuget.org
+NuGet.config
+
+# Game-derived material. NEVER publish this: decompiled game code is the
+# game's copyright, not ours.
+docs/
+*.types.txt
+
+# Local dev notes
+DEVNOTES.md
+*.local.md
+
+# BepInEx runtime output if someone builds inside the game folder
+*.log
+BepInEx/
