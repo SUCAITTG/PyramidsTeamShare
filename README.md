@@ -137,6 +137,7 @@ To rebuild the release zip:
 | `src/PyramidsTeamShare/` | The mod itself — this is what ships. |
 | `scripts/build.ps1` | Build, then copy the DLL into the game's `BepInEx/plugins`. |
 | `scripts/package.ps1` | Build and assemble the release zip (BepInEx included). |
+| `scripts/publish-github.ps1` | Sign in, create the repository, push, and publish the release. Run it from `发布到GitHub.cmd`. |
 | `packaging/` | Install notes that get copied into the release zip. |
 | `tools/PyramidsProbe/` | Dev-only. Prints the local player's synced upgrade levels; used to prove a client *without* the mod still receives them. |
 | `tools/PyramidsTuner/` | Dev-only. Early proof that the game's `GameTuning` asset can be edited at runtime. Not shipped. |
