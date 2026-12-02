@@ -30,6 +30,12 @@
 
 任何一个人买到某一级，**全队立刻都拥有**。双向同步，中途加入的玩家也会被补齐。
 
+### 训练等级也共享
+
+除了上面五种升级，健身房练出来的**速度**和**力量**等级同样按「全队最高」对齐：
+队里谁练得最高，全队就是那个等级。不想共享这一项的话，把配置里的
+`ShareTraining` 改成 `false` 即可，训练等级就恢复成各人独立。
+
 ```
 改之前：A 买了长臂 IV  ->  只有 A 能伸得更远
 改之后：A 买了长臂 IV  ->  全队都能伸得更远
@@ -67,7 +73,7 @@ BepInEx/plugins/PyramidsTeamShare.dll
 - 主机和客机的游戏版本必须一致，这是游戏自带的版本校验。
 
 已用两个真实实例验证过（主机装了 mod，客机**完全没装**）：客机本地的
-`UpgradeLevels` 确实收到了主机写入的数值。
+`UpgradeLevels` 和训练等级都确实收到了主机写入的数值，正反两个方向都测过。
 
 ## 配置
 
@@ -78,6 +84,7 @@ BepInEx/plugins/PyramidsTeamShare.dll
 | `General.Enabled` | `true` | 总开关。改成 `false` 就完全是原版行为。 |
 | `General.SyncIntervalSeconds` | `0.5` | 主机多久对账一次（秒）。 |
 | `General.Verbose` | `true` | 是否把每次同步写进 `LogOutput.log`。 |
+| `General.ShareTraining` | `true` | 是否共享速度 / 力量训练等级。`false` = 训练等级各人独立。 |
 
 `Debug` 段是给「同一台机器开两份游戏」做测试用的，正常游玩请保持默认关闭。
 
@@ -97,6 +104,15 @@ public void ServerSetLevel(UpgradeType type, int level) => _levels.Value = _leve
 1. 收集所有在线玩家的 `PlayerUpgrades`（通过 `PlayerCarry.All`）；
 2. 对每一种升级类型，找出全队最高的等级；
 3. 用游戏自己的 `ServerSetLevel` 把低于这个值的玩家抬上去。
+
+训练等级走的是同一套思路，只是换了个数据源：玩家身上还有一个
+`Pyramid.Training.PlayerStats`，它的 `SyncVar<StatsData>` 里存着速度 / 力量的
+XP 与等级。游戏里等级是由总 XP 推导的，而 `ServerAddLevels` 会把 XP 一并设到该等级的
+起点，所以对齐时用「补差值」的方式：
+
+```csharp
+stats.ServerAddLevels(stat, bestLevel - currentLevel);
+```
 
 就这些。功能本身**没有使用任何 Harmony 补丁**，没有新增网络消息，也没有存档迁移。
 因为写入走的是游戏的服务端 setter，所以同步、存档、重连全部由游戏自己负责。

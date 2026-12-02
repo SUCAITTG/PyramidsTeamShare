@@ -69,12 +69,17 @@ namespace PyramidsProbe
                 }
 
                 var u = carry.Upgrades;
+                var stats = carry.GetComponent<Pyramid.Training.PlayerStats>();
+                var speed = stats != null ? stats.Data.Level(Pyramid.Data.TrainingStat.Speed) : -1;
+                var strength = stats != null ? stats.Data.Level(Pyramid.Data.TrainingStat.Strength) : -1;
+
                 Logger.LogInfo(
                     $"[probe] HandFan={u.Level(UpgradeType.HandFan)} " +
                     $"ClayBucket={u.Level(UpgradeType.ClayBucket)} " +
                     $"LongArms={u.Level(UpgradeType.LongArms)} " +
                     $"Gym={u.Level(UpgradeType.GymGear)} " +
-                    $"ExtraHands={u.Level(UpgradeType.ExtraHands)}");
+                    $"ExtraHands={u.Level(UpgradeType.ExtraHands)} " +
+                    $"Speed={speed} Strength={strength}");
                 return;
             }
         }

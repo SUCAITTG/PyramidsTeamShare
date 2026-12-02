@@ -4,17 +4,23 @@ using System.Globalization;
 using FishNet;
 using Pyramid.Data;
 using Pyramid.Player;
+using Pyramid.Training;
 using UnityEngine;
 
 namespace PyramidsTeamShare
 {
     /// <summary>
-    /// 服务端对账器。每隔 <see cref="Plugin.Interval"/> 秒扫描一次全队，按升级类型
-    /// 把每个人抬到「当前全队最高等级」。
+    /// 服务端对账器。每隔 <see cref="Plugin.Interval"/> 秒扫描一次全队，做两件事：
+    ///
+    ///   1. 把五种「个人升级」按类型抬到全队最高等级；
+    ///   2. 把「训练等级」（速度 / 力量）也抬到全队最高等级。
+    ///
     /// 幂等：只有确实需要提高时才会写入。
     /// </summary>
     internal sealed class TeamSync : MonoBehaviour
     {
+        // ------------------------------------------------------------ 个人升级 ---
+
         private static readonly UpgradeType[] Types =
         {
             UpgradeType.HandFan,
@@ -37,12 +43,31 @@ namespace PyramidsTeamShare
             }
         }
 
+        // ------------------------------------------------------------ 训练等级 ---
+
+        private static readonly TrainingStat[] Stats =
+        {
+            TrainingStat.Speed,
+            TrainingStat.Strength
+        };
+
+        private static string NameOf(TrainingStat stat)
+        {
+            return stat == TrainingStat.Speed ? "速度" : "力量";
+        }
+
+        // ----------------------------------------------------------------------
+
         private readonly List<PlayerUpgrades> _crew = new List<PlayerUpgrades>(16);
+        private readonly List<PlayerStats> _trainees = new List<PlayerStats>(16);
+
         private float _timer;
         private int _reportTicks;
         private bool _greeted;
         private bool _granted;
         private bool _grantedClient;
+        private bool _grantedTraining;
+        private bool _grantedTrainingClient;
         private int _lastCrew = -1;
 
         private void Update()
@@ -74,8 +99,8 @@ namespace PyramidsTeamShare
         }
 
         /// <summary>
-        /// 定期打印「本机实际拥有什么等级」。在客机上，这行日志就是
-        /// 「服务端写入的等级确实通过网络传过来了」的证据。
+        /// 定期打印「本机实际拥有什么」。在客机上，这行日志就是
+        /// 「服务端写入的数值确实通过网络传过来了」的证据。
         /// </summary>
         private void ReportLocal()
         {
@@ -106,10 +131,19 @@ namespace PyramidsTeamShare
                 }
 
                 var upgrades = carry.Upgrades;
-                var parts = new List<string>(Types.Length);
+                var parts = new List<string>(Types.Length + Stats.Length);
                 for (var t = 0; t < Types.Length; t++)
                 {
                     parts.Add($"{NameOf(Types[t])}={upgrades.Level(Types[t])}");
+                }
+
+                var stats = carry.GetComponent<PlayerStats>();
+                if (stats != null)
+                {
+                    for (var s = 0; s < Stats.Length; s++)
+                    {
+                        parts.Add($"{NameOf(Stats[s])}等级={stats.Data.Level(Stats[s])}");
+                    }
                 }
 
                 Plugin.Log.LogInfo(
@@ -146,7 +180,13 @@ namespace PyramidsTeamShare
             GrantTestLevels();
             GrantToClientOnce();
             ShareLevels();
+
+            GrantTrainingLevels();
+            GrantTrainingToClientOnce();
+            ShareTraining();
         }
+
+        // ============================================================ 个人升级 ===
 
         /// <summary>快照：所有在服务端已初始化、可写等级的玩家组件。</summary>
         private void CollectCrew()
@@ -218,6 +258,98 @@ namespace PyramidsTeamShare
             }
         }
 
+        // ============================================================ 训练等级 ===
+
+        /// <summary>
+        /// 快照：所有在线玩家的 PlayerStats。它是挂在玩家对象上的 NetworkBehaviour，
+        /// 所以直接从 PlayerCarry 取即可。
+        /// </summary>
+        private void CollectTrainees()
+        {
+            _trainees.Clear();
+
+            var all = PlayerCarry.All;
+            if (all == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < all.Count; i++)
+            {
+                var carry = all[i];
+                if (carry == null)
+                {
+                    continue;
+                }
+
+                var stats = carry.GetComponent<PlayerStats>();
+                if (stats == null || !stats.IsServerInitialized)
+                {
+                    continue;
+                }
+
+                _trainees.Add(stats);
+            }
+        }
+
+        /// <summary>
+        /// 把全队的速度 / 力量等级对齐到最高值。
+        /// 游戏里等级是由总 XP 推导出来的，而 ServerAddLevels 会把 XP 一并设到
+        /// 该等级的起点，所以用「补差值」的方式最稳妥。
+        /// </summary>
+        private void ShareTraining()
+        {
+            if (!Plugin.ShareTraining.Value)
+            {
+                return;
+            }
+
+            CollectTrainees();
+            if (_trainees.Count == 0)
+            {
+                return;
+            }
+
+            for (var s = 0; s < Stats.Length; s++)
+            {
+                var stat = Stats[s];
+
+                var best = 0;
+                for (var i = 0; i < _trainees.Count; i++)
+                {
+                    var level = _trainees[i].Data.Level(stat);
+                    if (level > best)
+                    {
+                        best = level;
+                    }
+                }
+
+                if (best <= 0)
+                {
+                    continue;
+                }
+
+                for (var i = 0; i < _trainees.Count; i++)
+                {
+                    var stats = _trainees[i];
+                    var current = stats.Data.Level(stat);
+                    if (current >= best)
+                    {
+                        continue;
+                    }
+
+                    stats.ServerAddLevels(stat, best - current);
+
+                    if (Plugin.Verbose.Value)
+                    {
+                        Plugin.Log.LogInfo($"团队共享 · {NameOf(stat)}等级：{current} → {best}");
+                    }
+                }
+            }
+        }
+
+        // ========================================================= 调试用发放 ===
+
         /// <summary>仅调试用：把 GrantOnStart 里写的等级白送给主机自己的玩家。</summary>
         private void GrantTestLevels()
         {
@@ -233,26 +365,7 @@ namespace PyramidsTeamShare
                 return;
             }
 
-            var all = PlayerCarry.All;
-            PlayerUpgrades target = null;
-            if (all != null)
-            {
-                for (var i = 0; i < all.Count; i++)
-                {
-                    var carry = all[i];
-                    if (carry != null && carry.Upgrades != null && carry.IsOwner)
-                    {
-                        target = carry.Upgrades;
-                        break;
-                    }
-                }
-
-                if (target == null && all.Count > 0 && all[0] != null)
-                {
-                    target = all[0].Upgrades;
-                }
-            }
-
+            var target = FindLocalUpgrades();
             if (target == null)
             {
                 return;
@@ -281,10 +394,94 @@ namespace PyramidsTeamShare
                 return;
             }
 
+            var target = FindRemoteUpgrades();
+            if (target == null)
+            {
+                return;
+            }
+
+            _grantedClient = true;
+            ApplySpec(target, spec, "客机");
+        }
+
+        /// <summary>仅调试用：给主机自己的玩家白送训练等级。</summary>
+        private void GrantTrainingLevels()
+        {
+            if (_grantedTraining || !Plugin.TestHooks.Value)
+            {
+                return;
+            }
+
+            var spec = Plugin.GrantTrainingOnStart.Value;
+            if (string.IsNullOrWhiteSpace(spec))
+            {
+                _grantedTraining = true;
+                return;
+            }
+
+            var target = FindLocalStats();
+            if (target == null)
+            {
+                return;
+            }
+
+            _grantedTraining = true;
+            ApplyTrainingSpec(target, spec, "主机");
+        }
+
+        /// <summary>仅调试用：给第一位客机白送训练等级，用来验证反方向同步。</summary>
+        private void GrantTrainingToClientOnce()
+        {
+            if (_grantedTrainingClient || !Plugin.TestHooks.Value)
+            {
+                return;
+            }
+
+            var spec = Plugin.GrantTrainingToClient.Value;
+            if (string.IsNullOrWhiteSpace(spec))
+            {
+                _grantedTrainingClient = true;
+                return;
+            }
+
+            var target = FindRemoteStats();
+            if (target == null)
+            {
+                return;
+            }
+
+            _grantedTrainingClient = true;
+            ApplyTrainingSpec(target, spec, "客机");
+        }
+
+        // -------------------------------------------------------- 查找与解析 ---
+
+        private static PlayerUpgrades FindLocalUpgrades()
+        {
             var all = PlayerCarry.All;
             if (all == null)
             {
-                return;
+                return null;
+            }
+
+            for (var i = 0; i < all.Count; i++)
+            {
+                var carry = all[i];
+                if (carry != null && carry.Upgrades != null && carry.IsOwner)
+                {
+                    return carry.Upgrades;
+                }
+            }
+
+            return all.Count > 0 && all[0] != null ? all[0].Upgrades : null;
+        }
+
+        private static PlayerUpgrades FindRemoteUpgrades()
+        {
+            var all = PlayerCarry.All;
+            if (all == null)
+            {
+                return null;
             }
 
             for (var i = 0; i < all.Count; i++)
@@ -296,15 +493,65 @@ namespace PyramidsTeamShare
                 }
 
                 var upgrades = carry.Upgrades;
-                if (upgrades == null || !upgrades.IsServerInitialized)
+                if (upgrades != null && upgrades.IsServerInitialized)
+                {
+                    return upgrades;
+                }
+            }
+
+            return null;
+        }
+
+        private static PlayerStats FindLocalStats()
+        {
+            var all = PlayerCarry.All;
+            if (all == null)
+            {
+                return null;
+            }
+
+            for (var i = 0; i < all.Count; i++)
+            {
+                var carry = all[i];
+                if (carry == null || !carry.IsOwner)
                 {
                     continue;
                 }
 
-                _grantedClient = true;
-                ApplySpec(upgrades, spec, "客机");
-                return;
+                var stats = carry.GetComponent<PlayerStats>();
+                if (stats != null && stats.IsServerInitialized)
+                {
+                    return stats;
+                }
             }
+
+            return null;
+        }
+
+        private static PlayerStats FindRemoteStats()
+        {
+            var all = PlayerCarry.All;
+            if (all == null)
+            {
+                return null;
+            }
+
+            for (var i = 0; i < all.Count; i++)
+            {
+                var carry = all[i];
+                if (carry == null || carry.IsOwner)
+                {
+                    continue;
+                }
+
+                var stats = carry.GetComponent<PlayerStats>();
+                if (stats != null && stats.IsServerInitialized)
+                {
+                    return stats;
+                }
+            }
+
+            return null;
         }
 
         private static void ApplySpec(PlayerUpgrades target, string spec, string who)
@@ -330,6 +577,32 @@ namespace PyramidsTeamShare
 
                 target.ServerSetLevel(type, level);
                 Plugin.Log.LogWarning($"[测试] 已给{who}白送 {NameOf(type)} 等级 {level}");
+            }
+        }
+
+        private static void ApplyTrainingSpec(PlayerStats target, string spec, string who)
+        {
+            foreach (var part in spec.Split(','))
+            {
+                var kv = part.Split('=');
+                if (kv.Length != 2)
+                {
+                    continue;
+                }
+
+                if (!Enum.TryParse(kv[0].Trim(), true, out TrainingStat stat))
+                {
+                    Plugin.Log.LogWarning("未知训练属性 " + kv[0]);
+                    continue;
+                }
+
+                if (!int.TryParse(kv[1].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var level))
+                {
+                    continue;
+                }
+
+                target.ServerDevSetLevel(stat, level);
+                Plugin.Log.LogWarning($"[测试] 已给{who}白送 {NameOf(stat)}等级 {level}");
             }
         }
     }

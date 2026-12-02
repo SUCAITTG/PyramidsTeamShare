@@ -17,17 +17,20 @@ namespace PyramidsTeamShare
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "com.dsh.pyramids.teamshare";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
 
         internal static ManualLogSource Log = null!;
 
         internal static ConfigEntry<bool> Enabled = null!;
         internal static ConfigEntry<float> Interval = null!;
         internal static ConfigEntry<bool> Verbose = null!;
+        internal static ConfigEntry<bool> ShareTraining = null!;
 
         internal static ConfigEntry<bool> TestHooks = null!;
         internal static ConfigEntry<string> GrantOnStart = null!;
         internal static ConfigEntry<string> GrantToClient = null!;
+        internal static ConfigEntry<string> GrantTrainingOnStart = null!;
+        internal static ConfigEntry<string> GrantTrainingToClient = null!;
 
         private void Awake()
         {
@@ -39,13 +42,19 @@ namespace PyramidsTeamShare
                 "主机多久对账一次（秒）。越小反应越快，0.5 足够。");
             Verbose = Config.Bind("General", "Verbose", true,
                 "在日志里记录每一次等级同步。");
+            ShareTraining = Config.Bind("General", "ShareTraining", true,
+                "把健身房练出来的「速度 / 力量」等级也做成全队共享。false = 训练等级恢复成各人独立。");
 
             TestHooks = Config.Bind("Debug", "EnableTestHooks", false,
                 "仅用于本机双开测试：允许正式版走 LAN 联机，并在开局时白送等级。正常游戏请保持 false。");
             GrantOnStart = Config.Bind("Debug", "GrantOnStart", "",
-                "测试用：开局时给主机玩家白送等级，格式 \"HandFan=3,LongArms=2\"。留空 = 不发。");
+                "测试用：开局时给主机玩家白送个人升级，格式 \"HandFan=3,LongArms=2\"。留空 = 不发。");
             GrantToClient = Config.Bind("Debug", "GrantToClient", "",
-                "测试用：等第一位客机进来后，白送给「客机」这些等级，用来验证反方向同步。格式同上。");
+                "测试用：等第一位客机进来后，白送给「客机」这些个人升级。格式同上。");
+            GrantTrainingOnStart = Config.Bind("Debug", "GrantTrainingOnStart", "",
+                "测试用：开局时给主机玩家白送训练等级，格式 \"Speed=5,Strength=3\"。留空 = 不发。");
+            GrantTrainingToClient = Config.Bind("Debug", "GrantTrainingToClient", "",
+                "测试用：给第一位客机白送训练等级，用来验证反方向同步。格式同上。");
 
             if (TestHooks.Value)
             {
@@ -57,7 +66,7 @@ namespace PyramidsTeamShare
             host.hideFlags = HideFlags.HideAndDontSave;
             host.AddComponent<TeamSync>();
 
-            Log.LogInfo($"Pyramids Team Share {Version} 已加载（个人升级 → 全队共享）");
+            Log.LogInfo($"Pyramids Team Share {Version} 已加载（个人升级 + 训练等级 → 全队共享）");
         }
     }
 }

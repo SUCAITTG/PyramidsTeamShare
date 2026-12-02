@@ -1,4 +1,4 @@
-﻿Pyramids Team Share v1.0.0
+Pyramids Team Share v1.1.0
 ==========================
 
 Game: How They Built the Pyramids (Steam AppID 5458210), version 0.43.0
@@ -9,6 +9,10 @@ WHAT IT DOES
 The Brick Bazaar's five PERSONAL upgrades - Hand Fan, Clay Bucket, Long Arms,
 Gym Gear and Extra Hands - become team-wide: once anyone on the crew owns a
 level, everybody has it.
+
+Gym training levels (Speed and Strength) are shared the same way: the crew is
+kept at whoever trained the highest. Set ShareTraining to false in the config
+to keep training personal.
 
   * Only the HOST needs this mod. Friends need to install nothing.
   * Players who join later are brought up to the crew's current levels.

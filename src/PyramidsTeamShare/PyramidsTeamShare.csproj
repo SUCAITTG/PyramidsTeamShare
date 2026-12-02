@@ -5,7 +5,7 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>PyramidsTeamShare</AssemblyName>
     <RootNamespace>PyramidsTeamShare</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <NoWarn>$(NoWarn);CS0436;CS1701;CS1702;MSB3277</NoWarn>
 
@@ -48,9 +48,12 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
 
-  <Target Name="DeployToGame" AfterTargets="Build" Condition="Exists('$(PluginsDir)')">
+  <!-- 构建后直接把 DLL 复制进游戏的插件目录（目录不存在就建一个） -->
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="Exists('$(GameDir)')">
+    <MakeDir Directories="$(PluginsDir)" Condition="!Exists('$(PluginsDir)')" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginsDir)" />
     <Message Importance="high" Text="Deployed $(TargetFileName) -> $(PluginsDir)" />
   </Target>
 
 </Project>
+
